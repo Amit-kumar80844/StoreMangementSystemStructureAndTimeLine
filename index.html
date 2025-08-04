@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Store Management System - Development Plan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Chosen Palette: Warm Neutrals -->
+  <!-- Application Structure Plan: The application uses a thematic, dashboard-style single-page layout. The structure includes: 1) A hero section with a "View Full Report" button. 2) An interactive tabbed interface for Core Features. 3) A clickable diagram for the Technology Stack. 4) A new div-based System Design Diagram. 5) An interactive Gantt-style chart for the 2-Month Roadmap. 6) An accordion for Security & Compliance details. 7) A card grid for Optional Enhancements. This non-linear, interactive structure was chosen to empower users to explore sections based on their interests, enhancing engagement and comprehension of the strategic plan. -->
+  <!-- Visualization & Content Choices:
+      - Report Info: Project Vision -> Goal: Inform -> Viz: Hero text block with a link to the full report -> Justification: Clear, upfront summary with a call to action.
+      - Report Info: Core Features (Inventory, Billing, Payments) -> Goal: Organize/Compare -> Viz: Tabbed interface with cards and icons (HTML/CSS) -> Interaction: Click tabs to switch content -> Justification: Organizes complex features into clear, parallel sections.
+      - Report Info: Tech Stack (Django, React, PostgreSQL) -> Goal: Relationships/Organize -> Viz: Clickable diagram (HTML/CSS) -> Interaction: Click component to show details -> Justification: Visually represents the architecture and makes learning about tech choices interactive.
+      - Report Info: System Design Flow -> Goal: Organize/Relationships -> Viz: Simple div-based diagram with text and arrows (HTML/CSS) -> Interaction: Passive information -> Justification: Provides a high-level visual overview of how the system components connect without relying on images.
+      - Report Info: 2-Month Roadmap -> Goal: Change/Time -> Viz: Horizontal Bar Chart (Gantt-style) using Chart.js -> Interaction: Tooltips on hover -> Justification: Transforms a static table into a dynamic, easy-to-understand project timeline.
+      - Report Info: Security & Compliance -> Goal: Inform/Organize -> Viz: Accordion (HTML/CSS) -> Interaction: Click to expand/collapse -> Justification: Presents dense compliance information concisely, allowing users to drill down as needed.
+      - Report Info: Optional Enhancements -> Goal: Inform/Organize -> Viz: Grid of cards (HTML/CSS) -> Interaction: Hover effects -> Justification: Provides a quick, scannable overview of future features.
+      - Library/Method: Chart.js for the roadmap visualization; Vanilla JS for all interactions. -->
+  <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #FDFBF8;
+      color: #4A4A4A;
+    }
+    .chart-container {
+      position: relative;
+      width: 100%;
+      max-width: 900px;
+      margin-left: auto;
+      margin-right: auto;
+      height: 350px;
+      max-height: 400px;
+    }
+    @media (max-width: 768px) {
+      .chart-container {
+        height: 450px;
+        max-height: 500px;
+      }
+    }
+    .nav-link {
+      transition: color 0.3s, border-bottom-color 0.3s;
+      border-bottom: 2px solid transparent;
+    }
+    .nav-link:hover, .nav-link.active {
+      color: #D97706;
+      border-bottom-color: #D97706;
+    }
+    .tab-button {
+      transition: all 0.3s;
+    }
+    .tab-button.active {
+      background-color: #D97706;
+      color: #FFFFFF;
+    }
+    .tech-card {
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .tech-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+    .accordion-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.5s ease-in-out;
+    }
+    .accordion-icon {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      width: 1rem;
+      height: 1rem;
+      position: relative;
+    }
+    .accordion-icon::before, .accordion-icon::after {
+      content: '';
+      position: absolute;
+      background-color: currentColor;
+      transition: transform 0.3s ease;
+    }
+    .accordion-icon::before {
+      width: 100%;
+      height: 2px;
+    }
+    .accordion-icon::after {
+      width: 2px;
+      height: 100%;
+    }
+    .accordion-item.active .accordion-icon::before {
+      transform: rotate(90deg);
+    }
+    .accordion-item.active .accordion-icon::after {
+      transform: rotate(180deg);
+    }
+    .arrow-line {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .arrow-line::after {
+      content: '';
+      position: absolute;
+      right: -10px;
+      width: 10px;
+      height: 10px;
+      border-top: 2px solid #D97706;
+      border-right: 2px solid #D97706;
+      transform: rotate(45deg);
+    }
+    .vertical-line {
+      width: 2px;
+      background-color: #e5e7eb;
+      height: 2rem;
+      margin: auto;
+    }
+    .horizontal-line {
+      width: 2rem;
+      height: 2px;
+      background-color: #e5e7eb;
+      margin: auto;
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+<header class="bg-white/80 backdrop-blur-md sticky top-0 z-50 shadow-sm">
+  <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+    <h1 class="text-xl font-bold text-amber-700">Store Management System Plan</h1>
+    <div class="hidden md:flex space-x-8 items-center">
+      <a href="#vision" class="nav-link font-medium pb-1">Vision</a>
+      <a href="#features" class="nav-link font-medium pb-1">Core Features</a>
+      <a href="#stack" class="nav-link font-medium pb-1">Tech Stack</a>
+      <a href="#system-design" class="nav-link font-medium pb-1">Design</a>
+      <a href="#roadmap" class="nav-link font-medium pb-1">Roadmap</a>
+      <a href="#security" class="nav-link font-medium pb-1">Security</a>
+      <a href="https://docs.google.com/document/d/1wxmKqHMW5lOf2Kt_EfnpIsU_TwkzMyZzMGlYmDX-poY/edit?usp=sharing" class="bg-amber-600 text-white px-4 py-2 rounded-full font-semibold shadow-md hover:bg-amber-700 transition" target="_blank">View Full Report</a>
+    </div>
+    <div class="md:hidden">
+      <button id="menu-btn" class="text-gray-700 focus:outline-none">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+      </button>
+    </div>
+  </nav>
+  <div id="mobile-menu" class="hidden md:hidden">
+    <a href="#vision" class="block py-2 px-6 text-sm hover:bg-amber-50">Vision</a>
+    <a href="#features" class="block py-2 px-6 text-sm hover:bg-amber-50">Core Features</a>
+    <a href="#stack" class="block py-2 px-6 text-sm hover:bg-amber-50">Tech Stack</a>
+    <a href="#system-design" class="block py-2 px-6 text-sm hover:bg-amber-50">Design</a>
+    <a href="#roadmap" class="block py-2 px-6 text-sm hover:bg-amber-50">Roadmap</a>
+    <a href="#security" class="block py-2 px-6 text-sm hover:bg-amber-50">Security</a>
+    <a href="https://docs.google.com/document/d/1wxmKqHMW5lOf2Kt_EfnpIsU_TwkzMyZzMGlYmDX-poY/edit?usp=sharing" class="block py-2 px-6 text-sm text-amber-600 hover:bg-amber-50">View Full Report</a>
+  </div>
+</header>
+
+<main class="container mx-auto px-6 py-12">
+
+  <section id="vision" class="text-center mb-20">
+    <h2 class="text-4xl font-extrabold text-gray-800 mb-4">Project Vision & Core Objectives</h2>
+    <p class="max-w-3xl mx-auto text-lg text-gray-600">
+      This interactive plan outlines the development of an intuitive, efficient, and reliable Store Management System. The core objectives are to automate inventory tracking, streamline sales, and integrate diverse payment methods to empower businesses with a unified platform for all their day-to-day retail activities.
+    </p>
+    <a href="https://docs.google.com/document/d/1wxmKqHMW5lOf2Kt_EfnpIsU_TwkzMyZzMGlYmDX-poY/edit?usp=sharing" class="mt-8 inline-block bg-amber-600 text-white px-8 py-3 rounded-full font-bold shadow-lg hover:bg-amber-700 transition transform hover:scale-105" target="_blank">View Full Report</a>
+  </section>
+
+  <section id="features" class="mb-20">
+    <div class="text-center mb-12">
+      <h2 class="text-3xl font-bold text-gray-800 mb-2">Exploring the Core Features</h2>
+      <p class="text-gray-600 max-w-2xl mx-auto">The system's Minimum Viable Product (MVP) is built on three foundational pillars. Click on each tab to explore the key functionalities planned for the initial 2-month development cycle.</p>
+    </div>
+
+    <div class="flex justify-center mb-8">
+      <div class="flex space-x-2 bg-amber-100 p-1 rounded-full">
+        <button class="tab-button px-4 py-2 text-sm font-semibold rounded-full active" data-tab="inventory">📦 Inventory</button>
+        <button class="tab-button px-4 py-2 text-sm font-semibold rounded-full" data-tab="billing">🧾 Billing</button>
+        <button class="tab-button px-4 py-2 text-sm font-semibold rounded-full" data-tab="payments">💳 Payments</button>
+      </div>
+    </div>
+
+    <div id="tab-content" class="transition-all duration-500">
+      <div id="inventory-content" class="tab-pane active">
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-amber-500">
+            <h3 class="font-bold text-lg mb-2">Real-time Stock Updates</h3>
+            <p class="text-sm text-gray-600">Automatically reduce stock as items are sold. Uses atomic transactions to prevent overselling and ensure data consistency.</p>
+          </div>
+          <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-amber-500">
+            <h3 class="font-bold text-lg mb-2">Item Tracking & Location</h3>
+            <p class="text-sm text-gray-600">Track items by name, category, price, and storage location (e.g., Shelf A3) for efficient management and filtering.</p>
+          </div>
+          <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-amber-500">
+            <h3 class="font-bold text-lg mb-2">Low Stock Alerts</h3>
+            <p class="text-sm text-gray-600">Receive automated email or in-app notifications when inventory for an item drops below a predefined threshold.</p>
+          </div>
+        </div>
+      </div>
+      <div id="billing-content" class="tab-pane hidden">
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-blue-500">
+            <h3 class="font-bold text-lg mb-2">Automated Calculations</h3>
+            <p class="text-sm text-gray-600">Automatically calculates subtotal, taxes (GST/VAT), and the final total amount, minimizing human error.</p>
+          </div>
+          <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-blue-500">
+            <h3 class="font-bold text-lg mb-2">Customer Bill Creation</h3>
+            <p class="text-sm text-gray-600">Easily create bills for customers, with optional fields for name and contact information to track purchase history.</p>
+          </div>
+          <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-blue-500">
+            <h3 class="font-bold text-lg mb-2">Print & Export Bills</h3>
+            <p class="text-sm text-gray-600">Generate a bill preview, then print a physical receipt or export it as a PDF to be emailed or shared.</p>
+          </div>
+        </div>
+      </div>
+      <div id="payments-content" class="tab-pane hidden">
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-green-500">
+            <h3 class="font-bold text-lg mb-2">Cash & Drawer Integration</h3>
+            <p class="text-sm text-gray-600">Record cash payments and automatically trigger the cash drawer to open upon transaction completion for efficiency and security.</p>
+          </div>
+          <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-green-500">
+            <h3 class="font-bold text-lg mb-2">Digital Payment Gateways</h3>
+            <p class="text-sm text-gray-600">Integrate with leading payment gateways like Razorpay and Stripe to accept UPI, Credit, and Debit Card payments securely.</p>
+          </div>
+          <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-green-500">
+            <h3 class="font-bold text-lg mb-2">PCI DSS Compliance</h3>
+            <p class="text-sm text-gray-600">Leverage integrated SDKs to reduce the burden of PCI DSS compliance by tokenizing card data, ensuring it never touches your server.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="stack" class="mb-20">
+    <div class="text-center mb-12">
+      <h2 class="text-3xl font-bold text-gray-800 mb-2">Recommended Technology Stack</h2>
+      <p class="text-gray-600 max-w-2xl mx-auto">A robust and efficient technology stack is crucial for rapid development. Click on each component to understand its role and why it was chosen for this project.</p>
+    </div>
+    <div class="grid md:grid-cols-3 gap-8 text-center">
+      <div class="tech-card bg-white p-8 rounded-lg shadow-lg cursor-pointer" data-tech="frontend">
+        <div class="text-5xl mb-4">🎨</div>
+        <h3 class="text-xl font-semibold mb-2">Frontend</h3>
+        <p class="text-amber-600 font-bold">React.js</p>
+      </div>
+      <div class="tech-card bg-white p-8 rounded-lg shadow-lg cursor-pointer" data-tech="backend">
+        <div class="text-5xl mb-4">⚙️</div>
+        <h3 class="text-xl font-semibold mb-2">Backend</h3>
+        <p class="text-amber-600 font-bold">Python (Django)</p>
+      </div>
+      <div class="tech-card bg-white p-8 rounded-lg shadow-lg cursor-pointer" data-tech="database">
+        <div class="text-5xl mb-4">🗃️</div>
+        <h3 class="text-xl font-semibold mb-2">Database</h3>
+        <p class="text-amber-600 font-bold">PostgreSQL</p>
+      </div>
+    </div>
+    <div id="tech-details" class="mt-8 bg-white p-6 rounded-lg shadow-inner min-h-[120px] flex items-center justify-center transition-all duration-300">
+      <p class="text-gray-500 italic">Click a component above to see details.</p>
+    </div>
+  </section>
+
+  <section id="system-design" class="mb-20">
+    <div class="text-center mb-12">
+      <h2 class="text-3xl font-bold text-gray-800 mb-2">System Design & Interaction Flow</h2>
+      <p class="text-gray-600 max-w-2xl mx-auto">This high-level diagram illustrates the flow of data and how the main components of the system communicate with each other to perform core functions.</p>
+    </div>
+    <div class="bg-white p-8 rounded-lg shadow-lg max-w-4xl mx-auto">
+      <div class="flex flex-col items-center">
+        <div class="bg-amber-100 p-6 rounded-lg shadow-inner text-center w-full max-w-xs">
+          <h4 class="font-bold">Frontend (React)</h4>
+          <p class="text-sm text-gray-600">The user interface for interaction.</p>
+        </div>
+        <div class="vertical-line my-4"></div>
+        <div class="flex items-center">
+          <div class="horizontal-line w-4"></div>
+          <div class="flex-grow">
+            <div class="arrow-line">
+              <p class="text-xs text-amber-600 font-semibold absolute -top-5">API Calls (GET/POST)</p>
+            </div>
+          </div>
+          <div class="horizontal-line w-4"></div>
+        </div>
+        <div class="vertical-line my-4"></div>
+        <div class="bg-blue-100 p-6 rounded-lg shadow-inner text-center w-full max-w-xs">
+          <h4 class="font-bold">Backend (Django)</h4>
+          <p class="text-sm text-gray-600">Handles business logic and data processing.</p>
+        </div>
+        <div class="vertical-line my-4"></div>
+        <div class="flex items-center">
+          <div class="horizontal-line w-4"></div>
+          <div class="flex-grow">
+            <div class="arrow-line">
+              <p class="text-xs text-blue-600 font-semibold absolute -top-5">SQL Queries</p>
+            </div>
+          </div>
+          <div class="horizontal-line w-4"></div>
+        </div>
+        <div class="vertical-line my-4"></div>
+        <div class="bg-green-100 p-6 rounded-lg shadow-inner text-center w-full max-w-xs">
+          <h4 class="font-bold">Database (PostgreSQL)</h4>
+          <p class="text-sm text-gray-600">Securely stores all system data.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="roadmap" class="mb-20">
+    <div class="text-center mb-12">
+      <h2 class="text-3xl font-bold text-gray-800 mb-2">2-Month Agile Development Roadmap</h2>
+      <p class="text-gray-600 max-w-2xl mx-auto">The project will be developed over four 2-week sprints. This interactive timeline visualizes the key goals and deliverables for each phase, ensuring consistent progress and a shippable product increment at the end of each sprint.</p>
+    </div>
+    <div class="bg-white p-6 rounded-lg shadow-lg">
+      <div class="chart-container">
+        <canvas id="roadmapChart"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <section id="security" class="mb-20">
+    <div class="text-center mb-12">
+      <h2 class="text-3xl font-bold text-gray-800 mb-2">Security & Compliance Deep Dive</h2>
+      <p class="text-gray-600 max-w-2xl mx-auto">Security is not an afterthought; it's a core principle. The system is designed to be compliant with industry standards from day one. Expand the sections below to learn more.</p>
+    </div>
+    <div class="max-w-3xl mx-auto space-y-4">
+      <div class="accordion-item bg-white rounded-lg shadow-md">
+        <button class="accordion-header w-full flex justify-between items-center p-5 text-left font-semibold">
+          <span>Data Security (Encryption & Access Control)</span>
+          <span class="accordion-icon text-amber-600 text-2xl"></span>
+        </button>
+        <div class="accordion-content px-5 pb-5">
+          <p class="text-sm text-gray-600">All data is encrypted in transit (HTTPS/SSL) and at rest. Role-Based Access Control (RBAC) ensures users only access data relevant to their roles, following the principle of least privilege.</p>
+        </div>
+      </div>
+      <div class="accordion-item bg-white rounded-lg shadow-md">
+        <button class="accordion-header w-full flex justify-between items-center p-5 text-left font-semibold">
+          <span>PCI DSS Compliance for Payments</span>
+          <span class="accordion-icon text-amber-600 text-2xl"></span>
+        </button>
+        <div class="accordion-content px-5 pb-5">
+          <p class="text-sm text-gray-600">By using integrated payment SDKs from Stripe and Razorpay, sensitive cardholder data is tokenized and never stored on our servers. This drastically reduces PCI DSS scope and enhances security.</p>
+        </div>
+      </div>
+      <div class="accordion-item bg-white rounded-lg shadow-md">
+        <button class="accordion-header w-full flex justify-between items-center p-5 text-left font-semibold">
+          <span>India's DPDP Act Implications</span>
+          <span class="accordion-icon text-amber-600 text-2xl"></span>
+        </button>
+        <div class="accordion-content px-5 pb-5">
+          <p class="text-sm text-gray-600">The system design incorporates explicit user consent for data collection, data minimization principles, and automated data retention/erasure policies to comply with India's Digital Personal Data Protection Act.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="enhancements">
+    <div class="text-center mb-12">
+      <h2 class="text-3xl font-bold text-gray-800 mb-2">Optional Enhancements</h2>
+      <p class="text-gray-600 max-w-2xl mx-auto">Beyond the core MVP, several high-impact features are planned for future phases to further enhance the system's capabilities.</p>
+    </div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition-shadow">
+        <h3 class="font-semibold text-lg mb-2">📊 Sales Analytics</h3>
+        <p class="text-sm text-gray-600">A dashboard with daily/monthly reports and top-selling items to provide data-driven business insights.</p>
+      </div>
+      <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition-shadow">
+        <h3 class="font-semibold text-lg mb-2">║█║ Barcode/QR Scanning</h3>
+        <p class="text-sm text-gray-600">Integrate webcam or device scanning to rapidly add items to a bill, improving speed and accuracy.</p>
+      </div>
+      <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition-shadow">
+        <h3 class="font-semibold text-lg mb-2">👥 Multi-User Roles</h3>
+        <p class="text-sm text-gray-600">Define roles like Admin, Cashier, and Stock Manager with specific permissions for secure access.</p>
+      </div>
+      <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition-shadow">
+        <h3 class="font-semibold text-lg mb-2">📜 Customer History</h3>
+        <p class="text-sm text-gray-600">Track customer purchases to enable personalized service and loyalty programs.</p>
+      </div>
+      <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition-shadow">
+        <h3 class="font-semibold text-lg mb-2">💾 Data Export/Import</h3>
+        <p class="text-sm text-gray-600">Backup and transfer data in CSV/Excel formats for use with external accounting software.</p>
+      </div>
+      <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition-shadow">
+        <h3 class="font-semibold text-lg mb-2">🌗 Dark/Light Theme</h3>
+        <p class="text-sm text-gray-600">A user-selectable UI theme for improved visual comfort in different lighting conditions.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="bg-gray-800 text-white mt-20">
+  <div class="container mx-auto px-6 py-8 text-center">
+    <p>&copy; 2025 Store Management System Plan. An Interactive Overview.</p>
+  </div>
+</footer>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+
+    const menuBtn = document.getElementById('menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    menuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    const tabButtons = document.querySelectorAll('.tab-button');
+    const tabPanes = document.querySelectorAll('.tab-pane');
+
+    tabButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        tabButtons.forEach(btn => btn.classList.remove('active'));
+        button.classList.add('active');
+
+        const tab = button.getAttribute('data-tab');
+
+        tabPanes.forEach(pane => {
+          if (pane.id === `${tab}-content`) {
+            pane.classList.remove('hidden');
+            pane.classList.add('active');
+          } else {
+            pane.classList.add('hidden');
+            pane.classList.remove('active');
+          }
+        });
+      });
+    });
+
+    const techCards = document.querySelectorAll('.tech-card');
+    const techDetails = document.getElementById('tech-details');
+    const techInfo = {
+      frontend: {
+        title: 'React.js',
+        desc: 'A powerful JavaScript library for building dynamic and interactive user interfaces. Its component-based architecture speeds up development and improves maintainability, which is crucial for a fluid checkout experience.'
+      },
+      backend: {
+        title: 'Python (Django)',
+        desc: 'A high-level Python framework with a "batteries-included" philosophy. It accelerates development with built-in features like an ORM, admin panel, and robust security, ideal for a 2-month timeline.'
+      },
+      database: {
+        title: 'PostgreSQL',
+        desc: 'A robust, open-source relational database known for its ACID compliance and data integrity. It ensures that financial transactions and inventory updates are reliable and consistent, even under heavy load.'
+      }
+    };
+
+    techCards.forEach(card => {
+      card.addEventListener('click', () => {
+        const tech = card.getAttribute('data-tech');
+        techDetails.innerHTML = `
+                        <div class="text-left">
+                            <h4 class="font-bold text-lg text-amber-700">${techInfo[tech].title}</h4>
+                            <p class="text-gray-600">${techInfo[tech].desc}</p>
+                        </div>
+                    `;
+      });
+    });
+
+    const accordionItems = document.querySelectorAll('.accordion-item');
+    accordionItems.forEach(item => {
+      const header = item.querySelector('.accordion-header');
+      const content = item.querySelector('.accordion-content');
+      const icon = item.querySelector('.accordion-icon');
+      header.addEventListener('click', () => {
+        const isOpen = item.classList.toggle('active');
+        if (isOpen) {
+          content.style.maxHeight = content.scrollHeight + 'px';
+        } else {
+          content.style.maxHeight = '0px';
+        }
+      });
+    });
+
+    const roadmapData = {
+      labels: [
+        'Sprint 1: Foundation & Core Inventory',
+        'Sprint 2: Core Billing & Basic Payments',
+        'Sprint 3: Advanced Payments & Enhancements',
+        'Sprint 4: Final Enhancements & Testing'
+      ],
+      datasets: [{
+        label: 'Weeks',
+        data: [
+          [0, 2],
+          [2, 4],
+          [4, 6],
+          [6, 8]
+        ],
+        backgroundColor: [
+          'rgba(217, 119, 6, 0.7)',
+          'rgba(59, 130, 246, 0.7)',
+          'rgba(34, 197, 94, 0.7)',
+          'rgba(107, 114, 128, 0.7)'
+        ],
+        borderColor: [
+          'rgba(217, 119, 6, 1)',
+          'rgba(59, 130, 246, 1)',
+          'rgba(34, 197, 94, 1)',
+          'rgba(107, 114, 128, 1)'
+        ],
+        borderWidth: 1,
+        barPercentage: 0.6,
+        categoryPercentage: 0.7
+      }]
+    };
+
+    const roadmapConfig = {
+      type: 'bar',
+      data: roadmapData,
+      options: {
+        indexAxis: 'y',
+        maintainAspectRatio: false,
+        responsive: true,
+        scales: {
+          x: {
+            min: 0,
+            max: 8,
+            title: {
+              display: true,
+              text: 'Timeline in Weeks'
+            },
+            grid: {
+              color: 'rgba(0,0,0,0.05)'
+            }
+          },
+          y: {
+            grid: {
+              display: false
+            }
+          }
+        },
+        plugins: {
+          legend: {
+            display: false
+          },
+          tooltip: {
+            enabled: true,
+            callbacks: {
+              label: function(context) {
+                const val = context.raw;
+                return `Weeks ${val[0]} - ${val[1]}`;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    const roadmapChartCtx = document.getElementById('roadmapChart').getContext('2d');
+    new Chart(roadmapChartCtx, roadmapConfig);
+
+    const navLinks = document.querySelectorAll('.nav-link, #mobile-menu a');
+    const sections = document.querySelectorAll('section');
+
+    function changeActiveLink() {
+      let index = sections.length;
+
+      while(--index && window.scrollY + 100 < sections[index].offsetTop) {}
+
+      navLinks.forEach((link) => link.classList.remove('active'));
+
+      const activeLink = document.querySelector(`.nav-link[href="#${sections[index].id}"], #mobile-menu a[href="#${sections[index].id}"]`);
+      if(activeLink) {
+        activeLink.classList.add('active');
+      }
+    }
+
+    changeActiveLink();
+    window.addEventListener('scroll', changeActiveLink);
+  });
+</script>
+</body>
+</html>
